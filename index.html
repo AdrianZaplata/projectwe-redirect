@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RelationshipApp</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container { text-align: center; max-width: 400px; }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #208AEF;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 24px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .subtitle { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 32px;
+      background: #208AEF;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .fallback { display: none; }
+    .fallback.visible { display: block; }
+    .help { font-size: 13px; color: #94a3b8; margin-top: 16px; }
+    .error { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="spinner" id="spinner"></div>
+    <h1 id="title">Opening RelationshipApp...</h1>
+    <p class="subtitle" id="subtitle">You should be redirected to the app automatically.</p>
+
+    <div class="fallback" id="fallback">
+      <a class="btn" id="open-app" href="#">Open App</a>
+      <p class="help">
+        Don't have RelationshipApp installed?<br>
+        Download it from your app store to continue.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var SCHEME = 'relationshipapp';
+      var ROUTES = {
+        recovery: 'reset-password',
+        signup: 'verify-email',
+        invite: 'partner-invite'
+      };
+
+      var hash = window.location.hash.substring(1);
+      if (!hash) {
+        document.getElementById('spinner').style.display = 'none';
+        document.getElementById('title').textContent = 'Invalid Link';
+        document.getElementById('title').classList.add('error');
+        document.getElementById('subtitle').textContent =
+          'This link appears to be invalid or expired. Please request a new one from the app.';
+        return;
+      }
+
+      var params = new URLSearchParams(hash);
+      var type = params.get('type') || 'auth-callback';
+      var route = ROUTES[type] || 'auth-callback';
+      var deepLink = SCHEME + '://' + route + '#' + hash;
+
+      document.getElementById('open-app').href = deepLink;
+
+      window.location.href = deepLink;
+
+      setTimeout(function () {
+        document.getElementById('spinner').style.display = 'none';
+        document.getElementById('subtitle').textContent =
+          "The app didn't open automatically. Tap the button below:";
+        document.getElementById('fallback').classList.add('visible');
+      }, 2500);
+    })();
+  </script>
+</body>
+</html>
